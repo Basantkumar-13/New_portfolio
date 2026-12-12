@@ -10,65 +10,30 @@ The project follows a clean, modular, and beginner-friendly structure adhering t
 
 ```text
 new_portfolio/
-├── public/                      # Static web assets
-│   ├── assets/
-│   │   └── workspace-3d.png     # 3D workspace graphic (Hero section)
-│   └── resume.pdf               # Downloadable engineering resume
-├── src/
-│   ├── components/              # Modular, reusable UI components
-│   │   ├── analytics/           # Developer observability widgets (Charts, Heatmap, Cards)
-│   │   │   ├── ActivityHeatmap.jsx
-│   │   │   ├── PlatformCard.jsx
-│   │   │   ├── ProgressChart.jsx
-│   │   │   └── StatsCard.jsx
-│   │   ├── common/              # Shared design system atoms
-│   │   │   ├── Button.jsx
-│   │   │   ├── Icons.jsx
-│   │   │   ├── SectionHeader.jsx
-│   │   │   ├── SocialLinks.jsx
-│   │   │   └── TechLogos.jsx
-│   │   ├── home/                # Home page domain sections
-│   │   │   ├── AboutSection.jsx
-│   │   │   ├── FeaturedProjects.jsx
-│   │   │   ├── Hero.jsx
-│   │   │   └── MetricsRow.jsx
-│   │   ├── layout/              # Application frame & navigation
-│   │   │   ├── MainLayout.jsx   # Top-level shell with header & Outlet
-│   │   │   ├── MobileNavigation.jsx # Fixed mobile bottom dock
-│   │   │   └── Sidebar.jsx      # Fluid unfolding left navigation dock
-│   │   └── projects/            # Engineering projects showcase
-│   │       ├── ProjectCard.jsx  # 16:9 preview card with spring hover
-│   │       └── ProjectModal.jsx # Architectural inspection modal
-│   ├── context/                 # Global React contexts
-│   │   └── ThemeContext.jsx     # Dark/Light theme state & local storage persistence
-│   ├── data/                    # Single sources of truth for static data
-│   │   ├── achievements.js      # Verified credentials & hackathons
-│   │   ├── analytics.js         # Telemetry metrics, velocity chart, platforms
-│   │   ├── experience.js        # Career trajectory & roles
-│   │   ├── profile.js           # Bio, academic details, pillars, contact
-│   │   ├── projects.js          # Engineering systems, architecture, links
-│   │   └── skills.js            # Categorized tech stack & logos
-│   ├── hooks/                   # Custom reusable React hooks
-│   │   └── useMediaQuery.js     # Responsive viewport listener
-│   ├── pages/                   # Route-level page components
-│   │   ├── About.jsx            # /about (reuses AboutSection)
-│   │   ├── Achievements.jsx     # /achievements
-│   │   ├── Analytics.jsx        # /analytics
-│   │   ├── Contact.jsx          # /contact
-│   │   ├── Experience.jsx       # /experience
-│   │   ├── Home.jsx             # / (Hero, Metrics, About, Featured Projects)
-│   │   ├── NotFound.jsx         # 404 Fallback
-│   │   ├── Projects.jsx         # /projects (16:9 Grid + Category Filters)
-│   │   └── Skills.jsx           # /skills (Technology Showcase)
-│   ├── styles/                  # Theme constants & motion physics
-│   │   └── theme.js             # Color tokens, Recharts themes, spring physics
-│   ├── App.jsx                  # Centralized route definitions & Suspense fallback
-│   ├── index.css                # Tailwind CSS v4 design tokens & custom variants
-│   └── main.jsx                 # Application entry point with BrowserRouter & ThemeProvider
-├── index.html                   # HTML document template
-├── package.json                 # Project dependencies & scripts
-├── pnpm-lock.yaml               # Deterministic package lockfile
-└── vite.config.js               # Vite build configuration with Tailwind plugin
+├── backend/                     # FastAPI server for live GitHub & LeetCode telemetry
+└── frontend/                    # React 19 + Vite application
+    ├── public/                  # Static web assets
+    │   └── assets/
+    │       └── workspace-3d.png # 3D workspace graphic (Hero section)
+    ├── src/
+    │   ├── components/          # Modular, reusable UI components
+    │   │   ├── analytics/       # Developer observability widgets (Charts, 1-year Heatmap, Cards)
+    │   │   ├── common/          # Shared design system atoms
+    │   │   ├── home/            # Home page domain sections
+    │   │   ├── layout/          # Application frame & navigation
+    │   │   └── projects/        # Engineering projects showcase
+    │   ├── context/             # Global React contexts (ThemeContext)
+    │   ├── data/                # Single sources of truth for static data
+    │   ├── hooks/               # Custom hooks (useDeveloperAnalytics, useMediaQuery)
+    │   ├── pages/               # Route-level page components
+    │   ├── styles/              # Theme constants & motion physics
+    │   ├── App.jsx              # Centralized route definitions & Suspense fallback
+    │   ├── index.css            # Tailwind CSS v4 design tokens & custom variants
+    │   └── main.jsx             # Application entry point
+    ├── index.html
+    ├── package.json
+    ├── pnpm-lock.yaml
+    └── vite.config.js           # Vite config with /api proxy -> http://127.0.0.1:8000
 ```
 
 ---
@@ -81,7 +46,8 @@ Each page component in `src/pages/` is responsible for composing its domain comp
 | :--- | :--- | :--- | :--- |
 | `/` | `Home.jsx` | `Hero`, `MetricsRow`, `AboutSection`, `FeaturedProjects` | `profile.js`, `analytics.js`, `projects.js` |
 | `/skills` | `Skills.jsx` | `SectionHeader`, `TechLogo` | `skills.js` |
-| `/projects` | `Projects.jsx` | `SectionHeader`, `ProjectCard`, `ProjectModal` | `projects.js` |
+| `/projects` | `Projects.jsx` | `SectionHeader`, m run dev
+`ProjectCard`, `ProjectModal` | `projects.js` |
 | `/analytics` | `Analytics.jsx` | `StatsCard`, `ProgressChart`, `ActivityHeatmap`, `PlatformCard` | `analytics.js` |
 | `/achievements` | `Achievements.jsx` | `SectionHeader`, Credential Cards | `achievements.js` |
 | `/experience` | `Experience.jsx` | `SectionHeader`, Timeline Cards | `experience.js` |
@@ -140,14 +106,74 @@ All content and telemetry are decoupled from the presentation layer:
 - `src/data/skills.js`: Structured into 6 categories (Programming Languages, AI & ML, Generative AI, Frontend, Databases, Developer Tools) with zero artificial percentages.
 - `src/data/achievements.js`: Verified milestones, issuer data, and credential dates.
 - `src/data/experience.js`: Chronological career history and technical contributions.
-- `src/data/analytics.js`: Metrics, commit counts, monthly velocity points, and platform footprints.
+- `src/data/analytics.js`: Home page summary metrics (`homeMetricsData`). Live telemetry on `/analytics` is fetched from FastAPI via `src/hooks/useDeveloperAnalytics.js`.
 
 ---
 
-## 6. Installation & Development Commands
+## 6. FastAPI Analytics Backend (`backend/`)
+
+The `/analytics` dashboard connects to a Python FastAPI service under `backend/` that queries public GitHub and LeetCode APIs with 30-minute in-memory caching (`CACHE_TTL_SECONDS=1800`):
+
+```text
+backend/
+├── app/
+│   ├── main.py                      # FastAPI app, CORS, /api/health
+│   ├── config.py                    # Settings loaded from backend/.env
+│   ├── dependencies.py              # Shared TTLCache and service singletons
+│   ├── routes/
+│   │   ├── github.py                # /api/github/{profile,repositories,activity,contributions}
+│   │   └── leetcode.py              # /api/leetcode/{overview,profile,solved,calendar,contest,recent-submissions}
+│   ├── schemas/
+│   │   ├── github.py                # Pydantic response models for GitHub
+│   │   └── leetcode.py              # Pydantic response models for LeetCode
+│   └── services/
+│       ├── cache.py                 # Async-safe TTLCache (30-min default TTL)
+│       ├── github_service.py        # GitHub REST + optional GraphQL client
+│       └── leetcode_service.py      # Public LeetCode GraphQL client (no auth cookies)
+├── .env.example                     # Sample backend environment file
+└── requirements.txt                 # Frozen Python dependencies
+```
+
+### Environment Variables Setup
+
+1. Copy the template file:
+   ```bash
+   cp backend/.env.example backend/.env
+   ```
+2. Configure variables in `backend/.env` (never commit `.env` and never expose tokens in React):
+   - `GITHUB_USERNAME=BasantKumar-13`
+   - `GITHUB_TOKEN=` *(Optional personal access token with `read:user` scope. Without it, public REST endpoints still work within GitHub's 60 req/hr unauthenticated limit, and `/api/github/contributions` falls back to GitHub's public contribution calendar (`source: "public_calendar"`, `requires_token: true`) while leaving commit/PR/issue/review breakdowns `null`. With it, rate limit increases to 5,000 req/hr and full GitHub GraphQL contribution breakdowns are enabled.)*
+   - `LEETCODE_USERNAME=basant_yadvv` *(Uses public LeetCode GraphQL queries without authentication.)*
+   - `CACHE_TTL_SECONDS=1800` *(30 minutes)*
+   - `CACHE_MAX_ENTRIES=128` *(caps in-memory cache growth)*
+   - `REFRESH_COOLDOWN_SECONDS=120` *(minimum cooldown between forced upstream refreshes)*
+   - `ENABLE_API_DOCS=false` *(keeps `/docs`, `/redoc`, and `/openapi.json` disabled in production)*
+   - `ALLOW_USERNAME_OVERRIDE=false` *(locks API routes to the configured profile usernames)*
+   - `RATE_LIMIT_REQUESTS_PER_MINUTE=60` *(per-IP sliding-window limit on `/api/*`)*
+   - `CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173` *(set to your deployed `https://...` frontend origin before deploying)*
+
+### Production Deployment Checklist
+- Set `VITE_API_BASE_URL` when building `frontend/` (or configure a reverse-proxy rewrite for `/api/*` -> FastAPI, since `vite.config.js` proxy only runs in `vite dev`).
+- Add `frontend/public/resume.pdf` before deploying so the **Download Resume** button serves your PDF.
+
+### Starting the Backend
+
+```bash
+# Create virtual environment and install dependencies
+python -m venv backend/.venv
+backend/.venv/Scripts/pip install -r backend/requirements.txt
+
+# Run FastAPI (http://127.0.0.1:8000)
+backend/.venv/Scripts/uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+---
+
+## 7. Frontend Installation & Development Commands
 
 ### Prerequisites
 - **Node.js**: `v18+` or `v20+`
+- **Python**: `3.11+` (for FastAPI analytics backend)
 - **Package Manager**: `pnpm` (recommended), `npm`, or `yarn`
 
 ### Setup
@@ -156,29 +182,29 @@ All content and telemetry are decoupled from the presentation layer:
 git clone <repository-url>
 cd new_portfolio
 
-# Install dependencies
-pnpm install
+# Install frontend dependencies
+pnpm --dir frontend install
 ```
 
 ### Development Server
 ```bash
-# Start Vite development server with Hot Module Replacement (HMR)
-pnpm run dev
+# Start Vite development server with /api proxy -> http://127.0.0.1:8000
+pnpm --dir frontend run dev
 ```
 The site will be available at `http://localhost:5173/`.
 
 ### Production Build & Preview
 ```bash
-# Build optimized production bundle to /dist
-pnpm run build
+# Build optimized production bundle to frontend/dist
+pnpm --dir frontend run build
 
 # Preview production build locally
-pnpm run preview
+pnpm --dir frontend run preview
 ```
 
 ---
 
-## 7. Verification & Build Quality
+## 8. Verification & Build Quality
 
 - **Zero Bundle Warnings**: Complete tree-shaking and module resolution with 0 errors.
 - **TypeScript & React 19 Ready**: Adheres to modern React component composition.
